@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LuminaStory — Prompt Builder Interaktif</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cream: '#FAF7F2',
+            navyBrand: '#0C2963',
+            goldBrand: '#E6892C',
+            tealBrand: {
+              50: '#F0FDFA',
+              100: '#CCFBF1',
+              500: '#14B8A6',
+              600: '#0D9488',
+              700: '#0F766E',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #FAF7F2; color: #1E293B; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #FAF7F2; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-stone-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-navyBrand text-white flex items-center justify-center font-display font-extrabold text-lg shadow-sm">
+          P
+        </div>
+        <div>
+          <h1 class="font-display font-bold text-slate-900 text-base sm:text-lg leading-tight">LuminaStory Prompt Builder</h1>
+          <p class="text-xs text-slate-500 hidden sm:block">Rakit Master Prompt Cerita Anak Siap Pakai untuk AI</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="applyRandomPreset()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition">
+          ✨ Acak Preset
+        </button>
+        <button onclick="copyPrompt()" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-tealBrand-600 text-white hover:bg-tealBrand-700 shadow-sm transition">
+          📋 Salin Prompt
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- PANEL KIRI: KONTROL BUILDER -->
+      <section class="lg:col-span-5 bg-white rounded-2xl border border-stone-200 shadow-sm p-5 space-y-4">
+        <div class="border-b border-stone-100 pb-3 flex items-center justify-between">
+          <div>
+            <h2 class="font-display font-bold text-slate-800 text-base">Konfigurasi Prompt</h2>
+            <p class="text-xs text-slate-500">Perubahan langsung memperbarui prompt di kanan</p>
+          </div>
+          <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-tealBrand-50 text-tealBrand-700 border border-tealBrand-100">Live</span>
+        </div>
+
+        <!-- Preset -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1.5">Preset Cepat</label>
+          <div class="flex flex-wrap gap-1.5">
+            <button onclick="loadPreset(0)" class="text-[11px] px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-tealBrand-50 hover:text-tealBrand-700 font-medium transition">PAUD • Tidur</button>
+            <button onclick="loadPreset(1)" class="text-[11px] px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-tealBrand-50 hover:text-tealBrand-700 font-medium transition">SD Awal • Jujur</button>
+            <button onclick="loadPreset(2)" class="text-[11px] px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-tealBrand-50 hover:text-tealBrand-700 font-medium transition">SD Lanjut • Sains</button>
+            <button onclick="loadPreset(3)" class="text-[11px] px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-tealBrand-50 hover:text-tealBrand-700 font-medium transition">Bilingual ID+EN</button>
+          </div>
+        </div>
+
+        <!-- Format Target -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="targetMode" class="block text-xs font-semibold text-slate-700 mb-1">Mode Output AI</label>
+            <select id="targetMode" onchange="updatePrompt()" class="w-full px-2.5 py-2 rounded-xl border border-stone-200 text-xs bg-white">
+              <option value="canvas">Gemini Canvas (App UI)</option>
+              <option value="chat" selected>Langsung Cerita Utuh</option>
+              <option value="series">Seri Buku 5 Episode</option>
+            </select>
+          </div>
+          <div>
+            <label for="ageGroup" class="block text-xs font-semibold text-slate-700 mb-1">Usia Target</label>
+            <select id="ageGroup" onchange="updatePrompt()" class="w-full px-2.5 py-2 rounded-xl border border-stone-200 text-xs bg-white">
+              <option value="3-5 tahun (PAUD/TK)">3–5 tahun (PAUD/TK)</option>
+              <option value="6-8 tahun (SD Kelas Awal)" selected>6–8 tahun (SD Awal)</option>
+              <option value="9-12 tahun (SD Kelas Lanjut)">9–12 tahun (SD Lanjut)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Nilai Moral & Topik -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="moralVal" class="block text-xs font-semibold text-slate-700 mb-1">Pesan Moral Utama</label>
+            <input id="moralVal" oninput="updatePrompt()" type="text" value="Kejujuran & Empati" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs focus:outline-none focus:ring-2 focus:ring-tealBrand-500/30" />
+          </div>
+          <div>
+            <label for="topicVal" class="block text-xs font-semibold text-slate-700 mb-1">Topik Edukasi</label>
+            <input id="topicVal" oninput="updatePrompt()" type="text" value="Sains Alam & Lingkungan" class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs focus:outline-none focus:ring-2 focus:ring-tealBrand-500/30" />
+          </div>
+        </div>
+
+        <!-- Tokoh & Latar -->
+        <div class="space-y-2 p-3 rounded-xl bg-stone-50 border border-stone-200/80">
+          <label class="block text-xs font-semibold text-slate-700">Tokoh &amp; Latar Tempat</label>
+          <input id="charVal" oninput="updatePrompt()" type="text" value="Bima (anak kancil yang penasaran) & Sora (burung hantu bijak)" class="w-full px-3 py-1.5 rounded-lg border border-stone-200 text-xs bg-white" placeholder="Tokoh utama & pendamping" />
+          <div class="grid grid-cols-2 gap-2">
+            <input id="settingVal" oninput="updatePrompt()" type="text" value="Hutan Hujan Tropis" class="w-full px-3 py-1.5 rounded-lg border border-stone-200 text-xs bg-white" placeholder="Latar tempat" />
+            <select id="moodVal" onchange="updatePrompt()" class="w-full px-2.5 py-1.5 rounded-lg border border-stone-200 text-xs bg-white">
+              <option value="Ceria & Penuh Humor">Ceria &amp; Humor</option>
+              <option value="Hangat & Pengantar Tidur">Hangat / Pengantar Tidur</option>
+              <option value="Petualangan Seru">Petualangan Seru</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Panjang & Bahasa -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="lengthVal" class="block text-xs font-semibold text-slate-700 mb-1">Panjang Cerita</label>
+            <select id="lengthVal" onchange="updatePrompt()" class="w-full px-2.5 py-2 rounded-xl border border-stone-200 text-xs bg-white">
+              <option value="3 babak (~2–3 menit baca)">3 Babak (Singkat)</option>
+              <option value="5 babak (~5 menit baca)" selected>5 Babak (Sedang)</option>
+              <option value="7 babak (~7–10 menit baca)">7 Babak (Panjang)</option>
+            </select>
+          </div>
+          <div>
+            <label for="langVal" class="block text-xs font-semibold text-slate-700 mb-1">Bahasa</label>
+            <select id="langVal" onchange="updatePrompt()" class="w-full px-2.5 py-2 rounded-xl border border-stone-200 text-xs bg-white">
+              <option value="Bahasa Indonesia natural">Bahasa Indonesia</option>
+              <option value="English">English</option>
+              <option value="Bilingual (Bahasa Indonesia + English)">Bilingual (ID + EN)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Fitur Tambahan (Checkboxes) -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-2">Komponen Wajib di Hasil AI</label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700">
+            <label class="flex items-center gap-2 p-2 rounded-lg border border-stone-200 hover:bg-stone-50 cursor-pointer">
+              <input id="optCue" type="checkbox" checked onchange="updatePrompt()" class="accent-tealBrand-600 rounded" />
+              <span>Tag Intonasi Read-Aloud</span>
+            </label>
+            <label class="flex items-center gap-2 p-2 rounded-lg border border-stone-200 hover:bg-stone-50 cursor-pointer">
+              <input id="optPause" type="checkbox" checked onchange="updatePrompt()" class="accent-tealBrand-600 rounded" />
+              <span>Jeda Diskusi (Pause &amp; Ask)</span>
+            </label>
+            <label class="flex items-center gap-2 p-2 rounded-lg border border-stone-200 hover:bg-stone-50 cursor-pointer">
+              <input id="optIllust" type="checkbox" checked onchange="updatePrompt()" class="accent-tealBrand-600 rounded" />
+              <span>Prompt Ilustrasi per Babak</span>
+            </label>
+            <label class="flex items-center gap-2 p-2 rounded-lg border border-stone-200 hover:bg-stone-50 cursor-pointer">
+              <input id="optKit" type="checkbox" checked onchange="updatePrompt()" class="accent-tealBrand-600 rounded" />
+              <span>Educator Kit &amp; Glosarium</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Catatan Khusus -->
+        <div>
+          <label for="noteVal" class="block text-xs font-semibold text-slate-700 mb-1">Catatan Khusus Pendidik / Orang Tua</label>
+          <textarea id="noteVal" oninput="updatePrompt()" rows="2" placeholder="mis. hindari adegan gelap menyeramkan, selipkan nama teman kelas..." class="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs focus:outline-none focus:ring-2 focus:ring-tealBrand-500/30"></textarea>
+        </div>
+      </section>
+
+      <!-- PANEL KANAN: LIVE PREVIEW PROMPT -->
+      <section class="lg:col-span-7 space-y-4">
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="px-5 py-3.5 bg-navyBrand text-white flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="font-display font-bold text-sm sm:text-base">Hasil Master Prompt (Siap Salin)</h2>
+              <p id="promptStats" class="text-[11px] text-blue-100">0 kata • 0 karakter</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="downloadPrompt('md')" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold transition">
+                Unduh .MD
+              </button>
+              <button onclick="downloadPrompt('txt')" class="px-2.5 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-xs font-semibold transition">
+                Unduh .TXT
+              </button>
+              <button onclick="copyPrompt()" class="px-3 py-1.5 rounded-lg bg-goldBrand hover:bg-amber-600 text-white text-xs font-bold shadow-sm transition">
+                Salin
+              </button>
+            </div>
+          </div>
+
+          <div class="p-4 sm:p-5 bg-slate-950 text-slate-100 overflow-x-auto">
+            <pre id="promptOutput" class="font-mono text-xs sm:text-[13px] leading-relaxed whitespace-pre-wrap break-words"></pre>
+          </div>
+        </div>
+
+        <!-- Tips Penggunaan -->
+        <div class="bg-white rounded-2xl border border-stone-200 shadow-sm p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-cream border border-stone-200/70">
+            <div class="font-bold text-navyBrand mb-1">1. Pilih &amp; Atur</div>
+            <p class="text-slate-600">Sesuaikan usia anak, nilai moral, dan tokoh favorit di panel kiri.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-cream border border-stone-200/70">
+            <div class="font-bold text-navyBrand mb-1">2. Salin Prompt</div>
+            <p class="text-slate-600">Klik <strong>Salin</strong> lalu tempel langsung ke Gemini Canvas, ChatGPT, atau Claude.</p>
+          </div>
+          <div class="p-3 rounded-xl bg-cream border border-stone-200/70">
+            <div class="font-bold text-navyBrand mb-1">3. Baca &amp; Diskusikan</div>
+            <p class="text-slate-600">Gunakan jeda <em>Pause &amp; Ask</em> untuk membangun interaksi hangat bersama anak.</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg">
+    Berhasil disalin!
+  </div>
+
+  <script>
+    const presets = [
+      { mode: 'chat', age: '3-5 tahun (PAUD/TK)', moral: 'Mengelola Emosi & Tenang', topic: 'Kebiasaan Sebelum Tidur', char: 'Kiko (anak kelinci kecil) & Momo (kura-kura tenang)', setting: 'Hutan Malam yang Damai', mood: 'Hangat & Pengantar Tidur', len: '3 babak (~2–3 menit baca)', lang: 'Bahasa Indonesia natural', note: 'Gunakan kalimat pendek, bunyi lembut, dan akhiri dengan ajakan menarik napas pelan.' },
+      { mode: 'chat', age: '6-8 tahun (SD Kelas Awal)', moral: 'Kejujuran & Tanggung Jawab', topic: 'Sains Alam', char: 'Bima (anak kancil) & Sora (burung hantu)', setting: 'Sekolah di Tepi Hutan', mood: 'Ceria & Penuh Humor', len: '5 babak (~5 menit baca)', lang: 'Bahasa Indonesia natural', note: 'Pesan moral harus muncul alami dari keputusan Bima.' },
+      { mode: 'series', age: '9-12 tahun (SD Kelas Lanjut)', moral: 'Berani Gagal & Rasa Ingin Tahu', topic: 'Sains & Teknologi Sederhana', char: 'Naya (penemu cilik) & Tobi (kucing penasaran)', setting: 'Laboratorium Sekolah', mood: 'Petualangan Seru', len: '7 babak (~7–10 menit baca)', lang: 'Bahasa Indonesia natural', note: 'Sertakan satu dilema moral ringan dan fakta sains nyata.' },
+      { mode: 'canvas', age: '6-8 tahun (SD Kelas Awal)', moral: 'Berbagi & Empati', topic: 'Budaya Nusantara', char: 'Dara (anak penyu) & Piko (bintang laut)', setting: 'Pesisir Pantai Nusantara', mood: 'Ceria & Penuh Humor', len: '5 babak (~5 menit baca)', lang: 'Bilingual (Bahasa Indonesia + English)', note: 'Tampilkan teks Indonesia dan Inggris berdampingan per paragraf.' }
+    ];
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.remove('hidden');
+      setTimeout(() => t.classList.add('hidden'), 2200);
+    }
+
+    function loadPreset(idx) {
+      const p = presets[idx];
+      document.getElementById('targetMode').value = p.mode;
+      document.getElementById('ageGroup').value = p.age;
+      document.getElementById('moralVal').value = p.moral;
+      document.getElementById('topicVal').value = p.topic;
+      document.getElementById('charVal').value = p.char;
+      document.getElementById('settingVal').value = p.setting;
+      document.getElementById('moodVal').value = p.mood;
+      document.getElementById('lengthVal').value = p.len;
+      document.getElementById('langVal').value = p.lang;
+      document.getElementById('noteVal').value = p.note;
+      updatePrompt();
+      showToast('Preset berhasil dimuat!');
+    }
+
+    function applyRandomPreset() {
+      loadPreset(Math.floor(Math.random() * presets.length));
+    }
+
+    function updatePrompt() {
+      const mode = document.getElementById('targetMode').value;
+      const age = document.getElementById('ageGroup').value;
+      const moral = document.getElementById('moralVal').value.trim() || 'Kejujuran';
+      const topic = document.getElementById('topicVal').value.trim() || 'Sains Alam';
+      const chars = document.getElementById('charVal').value.trim() || 'Bima & Sora';
+      const setting = document.getElementById('settingVal').value.trim() || 'Hutan Hujan';
+      const mood = document.getElementById('moodVal').value;
+      const len = document.getElementById('lengthVal').value;
+      const lang = document.getElementById('langVal').value;
+      const note = document.getElementById('noteVal').value.trim();
+
+      const optCue = document.getElementById('optCue').checked;
+      const optPause = document.getElementById('optPause').checked;
+      const optIllust = document.getElementById('optIllust').checked;
+      const optKit = document.getElementById('optKit').checked;
+
+      const roleIntro = mode === 'canvas'
+        ? 'Kamu adalah arsitek produk edukasi dan penulis cerita anak senior yang membangun aplikasi interaktif **LuminaStory** di Gemini Canvas.'
+        : mode === 'series'
+        ? 'Kamu adalah penulis seri buku cerita anak edukatif yang menyusun kerangka + episode lengkap **LuminaStory**.'
+        : 'Kamu adalah penulis cerita anak senior dari **LuminaStory** yang menyusun cerita edukatif utuh, hangat, dan siap dibacakan.';
+
+      const extras = [];
+      if (optCue) extras.push('- Sisipkan *tag* intonasi/ekspresi baca nyaring di tiap babak (mis. `[suara berbisik]`, `[penuh semangat]`).');
+      if (optPause) extras.push('- Sisipkan kotak **"Jeda Diskusi (Pause & Ask)"** berisi 1 pertanyaan terbuka di titik konflik.');
+      if (optIllust) extras.push('- Sertakan **Prompt Ilustrasi per Babak** berbahasa Inggris dengan gaya visual & desain tokoh yang konsisten.');
+      if (optKit) extras.push('- Tambahkan **Educator Kit** di akhir: 3 pertanyaan reflektif, 1 aktivitas mikro 5–10 menit, dan 3–5 kosakata baru.');
+
+      const promptText = `# PERAN & TUJUAN
+${roleIntro}
+
+# PARAMETER CERITA
+- **Usia Target:** ${age}
+- **Pesan Moral / Nilai Utama:** ${moral}
+- **Topik Edukasi:** ${topic}
+- **Tokoh Utama & Pendamping:** ${chars}
+- **Latar Tempat:** ${setting}
+- **Nuansa Cerita:** ${mood}
+- **Panjang Cerita:** ${len}
+- **Bahasa Output:** ${lang}${note ? `\n- **Catatan Khusus Pendidik/Orang Tua:** ${note}` : ''}
+
+# PRINSIP PEDAGOGIS & KEAMANAN
+1. **Show, Don't Lecture:** Pesan moral tumbuh alami dari konflik dan pilihan tokoh, bukan khotbah di akhir.
+2. **Kalibrasi Usia:** Sesuaikan panjang kalimat, ritme, dan kosakata dengan target usia ${age}.
+3. **Aman & Inklusif:** Hindari kekerasan eksplisit, trauma berlebihan, atau stereotip.
+
+# KOMPONEN WAJIB
+${extras.length ? extras.join('\n') : '- Tulis cerita utuh dengan alur yang hangat dan jelas.'}
+
+Hasilkan output lengkap sekarang secara langsung tanpa berhenti di kerangka saja.`;
+
+      document.getElementById('promptOutput').textContent = promptText;
+      const words = promptText.trim().split(/\s+/).length;
+      document.getElementById('promptStats').textContent = `${words} kata • ${promptText.length} karakter`;
+    }
+
+    function copyPrompt() {
+      const text = document.getElementById('promptOutput').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      showToast('Master prompt berhasil disalin!');
+    }
+
+    function downloadPrompt(ext) {
+      const text = document.getElementById('promptOutput').textContent;
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `luminastory-prompt.${ext}`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast(`Berhasil mengunduh .${ext.toUpperCase()}`);
+    }
+
+    window.addEventListener('DOMContentLoaded', updatePrompt);
+  </script>
+</body>
+</html>
